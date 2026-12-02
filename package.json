@@ -9,7 +9,7 @@
         "node": ">=18"
     },
     "dependencies": {
-        "@syncfusion/ej2": "35.2.14"
+        "@syncfusion/ej2": "*"
     },
     "devDependencies": {
         "browser-sync": "^2.29.3",

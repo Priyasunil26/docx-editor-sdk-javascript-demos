@@ -251,7 +251,8 @@ function installedVersion() {
 
 /** Writes <sample>-stack.json, the project that "Edit in StackBlitz" posts. It loads Syncfusion from the CDN, because StackBlitz cannot reach localhost. */
 gulp.task('stack-json', function (done) {
-    var cdn = config.stack.cdn.replace('{version}', installedVersion());
+    var version = installedVersion();
+    var cdn = config.stack.cdn.replace('{version}', version);
     listSamples().forEach(function (sample) {
         var parts = readSample(sample);
         var files = {
@@ -264,6 +265,7 @@ gulp.task('stack-json', function (done) {
                 parts.html,
                 '</div></body></html>'
             ].join('\n'),
+            'package.json': JSON.stringify({ dependencies: { '@syncfusion/ej2': version } }, null, 2),
             // StackBlitz does not run the file with `this` set to window, so the sample is assigned to window.default explicitly.
             'index.js': '{{ripple}}\n' + parts.js.replace(/\bthis\.default\s*=/, 'window.default =') + '\nwindow.default();\n'
         };
