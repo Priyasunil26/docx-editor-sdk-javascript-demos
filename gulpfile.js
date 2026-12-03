@@ -245,8 +245,17 @@ function readSample(sample) {
     };
 }
 
+// StackBlitz loads Syncfusion from the CDN, which does not host every npm release (35.2.16 is missing),
+// so the StackBlitz project uses this fixed version instead of the installed one.
+var STACKBLITZ_EJ2_VERSION = '35.2.14';
+
 function installedVersion() {
-    return require('@syncfusion/ej2/package.json').version;
+    return STACKBLITZ_EJ2_VERSION;
+}
+
+// Registers the license key so the license validation banner appears in StackBlitz and on the standalone page.
+function licenseCall() {
+    return 'ej.base.registerLicense(' + JSON.stringify(config.licenseKey) + ');\n';
 }
 
 /** Writes <sample>-stack.json, the project that "Edit in StackBlitz" posts. It loads Syncfusion from the CDN, because StackBlitz cannot reach localhost. */
@@ -267,7 +276,7 @@ gulp.task('stack-json', function (done) {
             ].join('\n'),
             'package.json': JSON.stringify({ dependencies: { '@syncfusion/ej2': version } }, null, 2),
             // StackBlitz does not run the file with `this` set to window, so the sample is assigned to window.default explicitly.
-            'index.js': '{{ripple}}\n' + parts.js.replace(/\bthis\.default\s*=/, 'window.default =') + '\nwindow.default();\n'
+            'index.js': licenseCall() + '{{ripple}}\n' + parts.js.replace(/\bthis\.default\s*=/, 'window.default =') + '\nwindow.default();\n'
         };
         fs.writeFileSync(path.join(paths.src, sample.dir, sample.url + config.stack.fileSuffix), JSON.stringify(files));
     });
@@ -324,7 +333,7 @@ gulp.task('standalone', function (done) {
         }));
         fs.writeFileSync(path.join(folder, 'index.css'), css);
         fs.writeFileSync(path.join(folder, 'index.js'),
-            'ej.base.enableRipple(window.ripple);\n' + parts.js + '\nwindow.default();\n');
+            licenseCall() + 'ej.base.enableRipple(window.ripple);\n' + parts.js + '\nwindow.default();\n');
     });
     done();
 });
